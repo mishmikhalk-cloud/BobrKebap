@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шаурма-Меню 🥙</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            max-width: 500px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        .item-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .item-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .item-price {
+            color: #666;
+            font-size: 14px;
+        }
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .add-btn:hover {
+            background-color: #218838;
+        }
+        .cart {
+            margin-top: 20px;
+            border-top: 2px solid #eee;
+            padding-top: 15px;
+        }
+        .cart h2 {
+            font-size: 18px;
+            color: #333;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+            text-align: right;
+            color: #d9534f;
+        }
+        .checkout-btn {
+            width: 100%;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .checkout-btn:hover {
+            background-color: #0069d9;
+        }
+        .empty-cart {
+            color: #888;
+            font-style: italic;
+            text-align: center;
+            margin: 10px 0;
+        }
+        #order-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 8px;
+            display: none;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🥙 Меню шаурмы</h1>
+
+    <!-- Меню -->
+    <div id="menu-list">
+        <div class="menu-item">
+            <div class="item-info">
+                <span class="item-name">Шаурма стандартная 200г</span>
+                <span class="item-price">13 руб.</span>
+            </div>
+            <button class="add-btn" onclick="addItem('Шаурма стандартная 200г', 13)">+ Добавить</button>
+        </div>
+
+        <div class="menu-item">
+            <div class="item-info">
+                <span class="item-name">Шаурма сырная 350г</span>
+                <span class="item-price">17 руб.</span>
+            </div>
+            <button class="add-btn" onclick="addItem('Шаурма сырная 350г', 17)">+ Добавить</button>
+        </div>
+    </div>
+
+    <!-- Корзина -->
+    <div class="cart">
+        <h2>🛒 Корзина</h2>
+        <div id="cart-items">
+            <div class="empty-cart">Корзина пуста</div>
+        </div>
+        <div class="total" id="total-price">Итого: 0 руб.</div>
+        <button class="checkout-btn" onclick="checkout()">✅ Это всё (Оформить заказ)</button>
+        <div id="order-result"></div>
+    </div>
+</div>
+
+<script>
+    // Массив для хранения заказа
+    let cart = [];
+
+    // Функция добавления товара
+    function addItem(name, price) {
+        // Ищем, есть ли уже такой товар в корзине
+        let existingItem = cart.find(item => item.name === name);
+        
+        if (existingItem) {
+            existingItem.qty += 1;
+        } else {
+            cart.push({ name: name, price: price, qty: 1 });
+        }
+        
+        renderCart();
+    }
+
+    // Функция отрисовки корзины
+    function renderCart() {
+        const cartContainer = document.getElementById('cart-items');
+        const totalElement = document.getElementById('total-price');
+        
+        cartContainer.innerHTML = '';
+        
+        if (cart.length === 0) {
+            cartContainer.innerHTML = '<div class="empty-cart">Корзина пуста</div>';
+            totalElement.textContent = 'Итого: 0 руб.';
+            return;
+        }
+
+        let total = 0;
+        
+        cart.forEach(item => {
+            const itemTotal = item.price * item.qty;
+            total += itemTotal;
+            
+            const div = document.createElement('div');
+            div.className = 'cart-item';
+            div.innerHTML = `<span>${item.name} × ${item.qty}</span><span>${itemTotal} руб.</span>`;
+            cartContainer.appendChild(div);
+        });
+
+        totalElement.textContent = `Итого: ${total} руб.`;
+    }
+
+    // Функция оформления заказа
+    function checkout() {
+        if (cart.length === 0) {
+            alert("Корзина пуста! Добавьте что-нибудь.");
+            return;
+        }
+
+        let total = 0;
+        let orderText = "🛒 **Ваш заказ:**\n\n";
+        
+        cart.forEach(item => {
+            const itemTotal = item.price * item.qty;
+            total += itemTotal;
+            orderText += `• ${item.name} × ${item.qty} = ${itemTotal} руб.\n`;
+        });
+        
+        orderText += `\n💰 **Итого: ${total} руб.**\n\nСпасибо за заказ! (Это демо-версия, заказ не отправлен).`;
+
+        const resultDiv = document.getElementById('order-result');
+        resultDiv.style.display = 'block';
+        resultDiv.textContent = orderText;
+
+        // Очищаем корзину после оформления
+        cart = [];
+        renderCart();
+    }
+</script>
+
+</body>
+</html>
